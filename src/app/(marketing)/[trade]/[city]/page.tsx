@@ -53,8 +53,9 @@ export async function generateMetadata({ params }: { params: Promise<{ trade: st
     description,
     alternates: { canonical: `/${t.slug}/${c.slug}` },
     openGraph: { title, description, url: `/${t.slug}/${c.slug}` },
-    // Until we have real counts for this city, keep the page out of the index: no thin pages.
-    robots: live ? undefined : { index: false, follow: true },
+    // A city with no permits this month stays out of the index: no thin pages. If the stats call
+    // failed (stats null), don't noindex: one slow database read during a crawl would drop the page.
+    robots: stats && !live ? { index: false, follow: true } : undefined,
   };
 }
 
